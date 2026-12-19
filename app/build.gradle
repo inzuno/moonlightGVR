@@ -177,7 +177,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_label", "Moonlight VR (Debug)"
+            resValue "string", "app_label", "Moonlight GVR (Debug)"
             resValue "string", "app_label_root", "Moonlight (Root Debug)"
         }
         release {
@@ -212,7 +212,7 @@ android {
             //
             // TL;DR: Leave the following line alone!
             applicationIdSuffix ".unofficial"
-            resValue "string", "app_label", "Moonlight VR"
+            resValue "string", "app_label", "MoonlightGVR"
             resValue "string", "app_label_root", "Moonlight (Root)"
 
             minifyEnabled true

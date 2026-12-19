@@ -1,6 +1,6 @@
-# OpenGVR — Moonlight VR pour Samsung Gear VR
+# MoonlightGVR — Moonlight pour Samsung Gear VR
 
-Ce fork ajoute un **mode Gear VR** à Moonlight : écran de cinéma virtuel en 3D, suivi de la tête et manette Gear VR, sans logiciel Oculus. **Voir [README_GEARVR.md](README_GEARVR.md)** (documentation en français). Téléchargement : onglet *Releases*.
+Ce fork ajoute un **mode Gear VR** à Moonlight : écran de cinéma virtuel en 3D, suivi de la tête et manette Gear VR, sans logiciel Oculus. Il fait partie du projet **OpenGVR** (lanceur VR pour Gear VR, à venir). **Voir [README_GEARVR.md](README_GEARVR.md)** (documentation en français). Téléchargement : onglet *Releases*.
 
 ---
 

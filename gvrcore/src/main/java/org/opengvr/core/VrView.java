@@ -27,6 +27,10 @@ public class VrView extends GLSurfaceView {
         setKeepScreenOn(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
+        // Le pavé du casque est vu comme une souris : on masque son curseur.
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            setPointerIcon(android.view.PointerIcon.getSystemIcon(context, android.view.PointerIcon.TYPE_NULL));
+        }
     }
 
     public HeadTracker getTracker() {

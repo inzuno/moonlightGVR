@@ -31,6 +31,19 @@ public class VrTestActivity extends Activity implements CinemaScene.Callbacks, C
     private CinemaScene scene;
     private GearVrController controller;
     private final ControllerEvents events = new ControllerEvents(this);
+    private final HeadsetPad headsetPad = new HeadsetPad(new HeadsetPad.Listener() {
+        @Override
+        public void onHeadsetTap() {
+            lastInput = "tape sur le pavé du casque";
+            runOnUiThread(() -> selectParam(+1));
+        }
+
+        @Override
+        public void onHeadsetLongTouch() {
+            lastInput = "appui long sur le pavé du casque";
+            runOnUiThread(VrTestActivity.this::recenter);
+        }
+    });
     private VrSettings settings;
     private int param;
 
@@ -97,6 +110,7 @@ public class VrTestActivity extends Activity implements CinemaScene.Callbacks, C
 
     @Override
     public void onPointer(boolean onScreen, float u, float v) {
+        headsetPad.poll();
         pointerU = onScreen ? u : -1;
         pointerV = onScreen ? v : -1;
     }
@@ -142,12 +156,13 @@ public class VrTestActivity extends Activity implements CinemaScene.Callbacks, C
                 }
                 c.drawCircle(w / 2f, h / 2f, h * 0.45f, circle);
                 c.drawCircle(w / 2f, h / 2f, h * 0.2f, circle);
-                c.drawText("OpenGVR — mire de test", w * 0.05f, h * 0.12f, big);
+                c.drawText("MoonlightGVR — mire de test", w * 0.05f, h * 0.12f, big);
 
                 VrSettings st = settings;
                 String[] lines = {
                         String.format(Locale.FRANCE, "> %s : %s", PARAMS[param], valueOf(param, st)),
-                        "Glisser ←/→ : choisir   ↑/↓ : modifier   Home : recentrer",
+                        "Manette : glisser ←/→ choisir, ↑/↓ modifier, Home recentrer",
+                        "Casque : tape = réglage suivant, appui long = recentrer",
                         String.format(Locale.FRANCE, "Distorsion %.2f · lentilles %.0f mm · vertical %.0f mm",
                                 st.distortionScale, st.lensSeparation * 1000, st.verticalOffset * 1000),
                         String.format(Locale.FRANCE, "Écran %.1f m à %.1f m%s · %.0f i/s",
@@ -293,6 +308,9 @@ public class VrTestActivity extends Activity implements CinemaScene.Callbacks, C
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent ev) {
+        if (headsetPad.onMotionEvent(ev)) {
+            return true;
+        }
         lastInput = String.format(Locale.US, "mouvement %s x=%.0f y=%.0f <- %s",
                 MotionEvent.actionToString(ev.getAction()), ev.getX(), ev.getY(),
                 ev.getDevice() != null ? ev.getDevice().getName() : "?");
@@ -301,6 +319,9 @@ public class VrTestActivity extends Activity implements CinemaScene.Callbacks, C
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (headsetPad.onMotionEvent(ev)) {
+            return true;
+        }
         // Un appui sur l'écran (hors casque) recentre la vue.
         if (ev.getActionMasked() == MotionEvent.ACTION_UP) {
             recenter();

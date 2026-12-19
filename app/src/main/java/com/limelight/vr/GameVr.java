@@ -57,6 +57,18 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     private final VrView vrView;
     private final GearVrController controller;
     private final ControllerEvents events = new ControllerEvents(this);
+    private final org.opengvr.core.HeadsetPad headsetPad = new org.opengvr.core.HeadsetPad(
+            new org.opengvr.core.HeadsetPad.Listener() {
+                @Override
+                public void onHeadsetTap() {
+                    clickAtPointer();
+                }
+
+                @Override
+                public void onHeadsetLongTouch() {
+                    ui.post(GameVr.this::recenter);
+                }
+            });
     private final AudioManager audio;
     private final VrSurfaceHolder holder = new VrSurfaceHolder();
 
@@ -152,6 +164,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
 
     @Override
     public void onPointer(boolean onScreen, float u, float v) {
+        headsetPad.poll();
         pointerOnScreen = onScreen;
         pointerU = u;
         pointerV = v;
@@ -292,6 +305,28 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
                 c.sendMouseHighResHScroll((short) h);
             }
         }
+    }
+
+    /** Clic gauche à l'endroit visé (manette, ou regard sans manette). */
+    private void clickAtPointer() {
+        NvConnection c = conn;
+        if (c == null || !streaming) {
+            return;
+        }
+        if (pointerOnScreen) {
+            c.sendMousePosition((short) (pointerU * streamWidth), (short) (pointerV * streamHeight),
+                    (short) streamWidth, (short) streamHeight);
+        }
+        c.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT);
+        c.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
+    }
+
+    /**
+     * Intercepte le pavé du casque (vu comme une souris) pour qu'il ne déplace pas
+     * la souris du PC. @return vrai si consommé
+     */
+    public boolean handleMotionEvent(android.view.MotionEvent event) {
+        return headsetPad.onMotionEvent(event);
     }
 
     public void recenter() {
