@@ -92,7 +92,13 @@ import java.util.Locale;
 public class Game extends Activity implements SurfaceHolder.Callback,
         OnGenericMotionListener, OnTouchListener, NvConnectionListener, EvdevListener,
         OnSystemUiVisibilityChangeListener, GameGestures, StreamView.InputCallbacks,
-        PerfOverlayListener, UsbDriverService.UsbDriverStateListener, View.OnKeyListener {
+        PerfOverlayListener, UsbDriverService.UsbDriverStateListener, View.OnKeyListener,
+        com.limelight.vr.GameVr.Host {
+    // Mode Gear VR (null si désactivé)
+    private com.limelight.vr.GameVr gameVr;
+    private boolean vrConnectAllowed;
+    private SurfaceHolder pendingVrHolder;
+    private int pendingVrWidth, pendingVrHeight;
     private int lastButtonState = 0;
 
     // Only 2 touches are supported
@@ -241,6 +247,12 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         streamView.setOnGenericMotionListener(this);
         streamView.setOnKeyListener(this);
         streamView.setInputCallbacks(this);
+
+        if (com.limelight.vr.GameVr.isEnabled(this)) {
+            gameVr = new com.limelight.vr.GameVr(this, this, streamView, prefConfig.width, prefConfig.height);
+            gameVr.getView().setOnGenericMotionListener(this);
+            gameVr.getView().setOnKeyListener(this);
+        }
 
         // Listen for touch events on the background touch view to enable trackpad mode
         // to work on areas outside of the StreamView itself. We use a separate View
@@ -533,10 +545,27 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
 
         // The connection will be started when the surface gets created
-        streamView.getHolder().addCallback(this);
+        if (gameVr != null) {
+            // En mode VR, la connexion démarre quand la surface de l'écran virtuel est prête
+            gameVr.setConnection(conn);
+            vrConnectAllowed = true;
+            if (pendingVrHolder != null) {
+                onVrSurfaceReady(pendingVrHolder, pendingVrWidth, pendingVrHeight);
+            }
+        }
+        else {
+            streamView.getHolder().addCallback(this);
+        }
     }
 
     private void setPreferredOrientationForCurrentDisplay() {
+        if (com.limelight.vr.GameVr.isEnabled(this)) {
+            // Dans le casque, l'orientation est imposée par le sens du téléphone
+            setRequestedOrientation(org.opengvr.core.VrSettings.load(this).reverseLandscape ?
+                    ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+            return;
+        }
+
         Display display = UiHelper.getDisplay(this);
 
         // For semi-square displays, we use more complex logic to determine which orientation to use (if any)
@@ -1061,6 +1090,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     protected void onDestroy() {
         super.onDestroy();
 
+        if (gameVr != null) {
+            gameVr.onDestroy();
+        }
+
         if (controllerHandler != null) {
             controllerHandler.destroy();
         }
@@ -1086,7 +1119,37 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameVr != null) {
+            gameVr.onResume();
+        }
+    }
+
+    @Override
+    public void onVrSurfaceReady(SurfaceHolder holder, int width, int height) {
+        if (!vrConnectAllowed) {
+            // onCreate n'est pas terminé (ou a échoué) : on attend
+            pendingVrHolder = holder;
+            pendingVrWidth = width;
+            pendingVrHeight = height;
+            return;
+        }
+        pendingVrHolder = null;
+        surfaceCreated(holder);
+        surfaceChanged(holder, android.graphics.PixelFormat.RGBA_8888, width, height);
+    }
+
+    @Override
+    public void onVrExitRequested() {
+        finish();
+    }
+
+    @Override
     protected void onPause() {
+        if (gameVr != null) {
+            gameVr.onPause();
+        }
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -1351,6 +1414,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyDown(KeyEvent event) {
+        if (gameVr != null && gameVr.handleKeyEvent(event)) {
+            return true;
+        }
+
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -1437,6 +1504,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyUp(KeyEvent event) {
+        if (gameVr != null && gameVr.handleKeyEvent(event)) {
+            return true;
+        }
+
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -2259,6 +2330,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     private void stopConnection() {
+        if (gameVr != null) {
+            gameVr.setStreaming(false);
+        }
         if (connecting || connected) {
             connecting = connected = false;
             updatePipAutoEnter();
@@ -2300,7 +2374,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     LimeLog.severe(stage + " failed: " + errorCode);
 
                     // If video initialization failed and the surface is still valid, display extra information for the user
-                    if (stage.contains("video") && streamView.getHolder().getSurface().isValid()) {
+                    if (stage.contains("video") && (gameVr != null || streamView.getHolder().getSurface().isValid())) {
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
@@ -2446,6 +2520,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 connected = true;
                 connecting = false;
+                if (gameVr != null) {
+                    gameVr.setStreaming(true);
+                }
 
                 // The activity state could have changed before our runnable was scheduled
                 if (isFinishing() || isDestroyed()) {

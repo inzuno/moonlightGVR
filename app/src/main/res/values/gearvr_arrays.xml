@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="gvr_ctrl_mode_names">
+        <item>Pointeur laser (viser l\'écran)</item>
+        <item>Pavé tactile (comme un portable)</item>
+    </string-array>
+    <string-array name="gvr_ctrl_mode_values" translatable="false">
+        <item>pointer</item>
+        <item>trackpad</item>
+    </string-array>
+</resources>
