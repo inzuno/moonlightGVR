@@ -40,7 +40,8 @@ import org.opengvr.core.VrView;
  *  - Retour : Échap ; Retour long : quitter le stream ;
  *  - Home : recentrer ; volume : volume du téléphone.
  */
-public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener, ControllerEvents.Handler {
+public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener, ControllerEvents.Handler,
+        org.opengvr.core.ui.VrKeyboard.Listener, org.opengvr.core.ui.SettingsPanel.Listener {
     public interface Host {
         /** La surface vidéo VR est prête : à transmettre au décodeur et démarrer la connexion. */
         void onVrSurfaceReady(SurfaceHolder holder, int width, int height);
@@ -61,7 +62,9 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
             new org.opengvr.core.HeadsetPad.Listener() {
                 @Override
                 public void onHeadsetTap() {
-                    clickAtPointer();
+                    if (!pressPanel()) {
+                        clickAtPointer();
+                    }
                 }
 
                 @Override
@@ -71,6 +74,12 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
             });
     private final AudioManager audio;
     private final VrSurfaceHolder holder = new VrSurfaceHolder();
+
+    // Barre sous l'écran, clavier virtuel et réglages
+    private final org.opengvr.core.ui.ToolbarPanel toolbar = new org.opengvr.core.ui.ToolbarPanel();
+    private final org.opengvr.core.ui.VrKeyboard keyboard = new org.opengvr.core.ui.VrKeyboard(this);
+    private org.opengvr.core.ui.SettingsPanel settingsPanel;
+    private volatile boolean triggerOnPanel, padOnPanel;
 
     private volatile NvConnection conn;
     private volatile boolean streaming;
@@ -103,6 +112,14 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         scene = new CinemaScene(settings, controller, this);
         scene.setVideoSize(streamWidth, streamHeight);
         vrView = new VrView(activity, scene, settings);
+
+        settingsPanel = new org.opengvr.core.ui.SettingsPanel(settings, this);
+        keyboard.setVisible(false);
+        settingsPanel.setVisible(false);
+        scene.addPanel(toolbar);
+        scene.addPanel(keyboard);
+        scene.addPanel(settingsPanel);
+        layoutPanels();
 
         // La vue VR remplace la StreamView, qui reste dans la hiérarchie mais masquée
         ViewGroup parent = (ViewGroup) streamView.getParent();
@@ -146,6 +163,83 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     public void onDestroy() {
         controller.disconnect();
         scene.release();
+    }
+
+    // --- Panneaux (barre, clavier, réglages) ---
+
+    /** Place la barre juste sous l'écran, le clavier et les réglages devant l'utilisateur. */
+    private void layoutPanels() {
+        float h = scene.screenHeight();
+        toolbar.setPlacement(0.7f, settings.screenDistance - 0.02f, -h / 2 - 0.15f);
+        keyboard.setPlacement(1.6f, 1.5f, -0.6f);
+        settingsPanel.setPlacement(1.2f, 1.45f, -0.15f);
+    }
+
+    /** Gâchette, clic du pavé ou tape sur le casque quand le pointeur vise un panneau. */
+    private boolean pressPanel() {
+        org.opengvr.core.ui.UiPanel p = scene.getPointerPanel();
+        int b = scene.getPointerButton();
+        if (p == null) {
+            return false;
+        }
+        if (b == org.opengvr.core.ui.UiPanel.NONE) {
+            return true;   // panneau visé hors bouton : on ne clique pas sur le PC
+        }
+        if (p == toolbar) {
+            if (b == org.opengvr.core.ui.ToolbarPanel.ID_KEYBOARD) {
+                keyboard.setVisible(!keyboard.isVisible());
+                settingsPanel.setVisible(false);
+            } else if (b == org.opengvr.core.ui.ToolbarPanel.ID_SETTINGS) {
+                settingsPanel.setVisible(!settingsPanel.isVisible());
+                keyboard.setVisible(false);
+            }
+        } else if (p == keyboard) {
+            keyboard.press(b);
+        } else if (p == settingsPanel) {
+            settingsPanel.press(b);
+        }
+        return true;
+    }
+
+    @Override
+    public void onKeyboardText(String text) {
+        NvConnection c = conn;
+        if (c != null && streaming) {
+            c.sendUtf8Text(text);
+        }
+    }
+
+    @Override
+    public void onKeyboardVirtualKey(int vk) {
+        key((short) vk, true);
+        key((short) vk, false);
+    }
+
+    @Override
+    public void onKeyboardClose() {
+        keyboard.setVisible(false);
+    }
+
+    @Override
+    public void onSettingsChanged(VrSettings s) {
+        s.save(activity);
+        scene.setSettings(s);
+        layoutPanels();
+    }
+
+    @Override
+    public void onSettingsRecenter() {
+        ui.post(this::recenter);
+    }
+
+    @Override
+    public void onSettingsQuit() {
+        ui.post(host::onVrExitRequested);
+    }
+
+    @Override
+    public void onSettingsClose() {
+        settingsPanel.setVisible(false);
     }
 
     // --- Surface vidéo ---
@@ -221,9 +315,16 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     public void onButtonDown(int button) {
         switch (button) {
             case GearVrController.BTN_TRIGGER:
-                mouseButton(MouseButtonPacket.BUTTON_LEFT, true);
+                triggerOnPanel = pressPanel();
+                if (!triggerOnPanel) {
+                    mouseButton(MouseButtonPacket.BUTTON_LEFT, true);
+                }
                 break;
             case GearVrController.BTN_TOUCHPAD:
+                padOnPanel = pressPanel();
+                if (padOnPanel) {
+                    break;
+                }
                 mouseButton(VrSettings.CTRL_MODE_TRACKPAD.equals(settings.controllerMode)
                         ? MouseButtonPacket.BUTTON_LEFT : MouseButtonPacket.BUTTON_RIGHT, true);
                 break;
@@ -242,9 +343,16 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     public void onButtonUp(int button, boolean longPress) {
         switch (button) {
             case GearVrController.BTN_TRIGGER:
-                mouseButton(MouseButtonPacket.BUTTON_LEFT, false);
+                if (!triggerOnPanel) {
+                    mouseButton(MouseButtonPacket.BUTTON_LEFT, false);
+                }
+                triggerOnPanel = false;
                 break;
             case GearVrController.BTN_TOUCHPAD:
+                if (padOnPanel) {
+                    padOnPanel = false;
+                    break;
+                }
                 mouseButton(VrSettings.CTRL_MODE_TRACKPAD.equals(settings.controllerMode)
                         ? MouseButtonPacket.BUTTON_LEFT : MouseButtonPacket.BUTTON_RIGHT, false);
                 break;
