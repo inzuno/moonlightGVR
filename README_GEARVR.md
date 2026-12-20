@@ -48,57 +48,63 @@ Une manette de jeu Bluetooth classique fonctionne comme dans Moonlight.
 ## Préparer le téléphone (obligatoire)
 
 Quand le téléphone est branché dans le casque, le service système Samsung `com.samsung.android.hmt.vrsvc`
-prend la main : il affiche son environnement VR, réclame l'assistant d'installation Oculus (qui ne fonctionne
-plus) et lance l'interface Oculus. Il ne faut **pas** le désactiver (Samsung le réactive tout seul au
-branchement du casque) : on lui demande plutôt de ne rien faire, en deux réglages, **sans root** et
-**réversibles**.
+prend la main : il réclame l'assistant d'installation Oculus (qui ne fonctionne plus), puis lance l'accueil
+Oculus. Il ne faut **pas** le désactiver (Samsung le réactive tout seul au branchement du casque) : on lui
+demande de laisser tourner nos applications, **sans root** et de façon **réversible**.
 
-### 1. Activer le « Mirroring mode » de Gear VR Service
+### 1. Installer l'application Oculus
+
+Le service vérifie à chaque branchement que l'application Oculus (`com.oculus.horizon`) est installée ;
+sinon il considère l'installation comme non faite et affiche le guide « retirez votre appareil pour démarrer
+la configuration ». Elle fait partie du
+[paquet d'installation Gear VR](https://vault.gearvr.net/app/setup-installer-package/) (`Oculus.apk`).
+Google Play Protect peut la bloquer (« conçue pour une ancienne version d'Android ») : choisir « Plus de
+détails > Installer quand même », ou suspendre Play Protect le temps de l'installation. Aucun compte Meta
+n'est nécessaire.
+
+### 2. Activer le « Mode développeur » de Gear VR Service (et PAS le « Mirroring mode »)
 
 Hors du casque, sur le téléphone :
 
 1. Paramètres > Applications > **Gear VR Service** > Stockage > **Gérer le stockage** ;
 2. si la rubrique « Options de développement » n'apparaît pas, toucher 6 fois **VR Service Version** ;
-3. activer **Mirroring mode** (« Mirroring phone screen when GearVR is docked »).
+3. activer **Mode développeur** ;
+4. laisser **Mirroring mode désactivé** : ce mode affiche l'écran du téléphone comme un panneau plat dans
+   l'environnement VR de Samsung, ce qui réduit et déforme deux fois l'image stéréo de nos applications.
 
-Le service n'ouvre alors plus son accueil VR : l'écran du téléphone (donc MoonlightGVR ou OpenGVR) reste
-affiché tel quel dans le casque.
+Avec le mode développeur, quand une **application VR** est au premier plan au moment du branchement, le
+service ne lance pas l'accueil Oculus (« developerMode=true && vrActivity=true : ignore launch default
+launcher »). OpenGVR est déclaré comme application VR Samsung (`com.samsung.android.vr.application.mode =
+vr_only`) : lancé hors du casque, Samsung affiche « Insérez votre appareil dans le Gear VR », puis OpenGVR
+démarre dans le casque.
 
-### 2. Marquer l'assistant d'installation Oculus comme terminé
+Le mode développeur peut aussi s'activer par adb :
 
-Sans cela, le service affiche à chaque branchement un message demandant de retirer le téléphone pour finir
-l'installation. Depuis un ordinateur avec [adb](https://developer.android.com/tools/releases/platform-tools)
-(débogage USB activé : Paramètres > À propos du téléphone > Informations sur le logiciel, toucher 7 fois
-« Numéro de version », puis Options de développement > Débogage USB) :
+```
+adb shell settings put global vrmode_developer_mode 1
+```
+
+### 3. (Si besoin) Marquer l'assistant d'installation comme terminé
 
 ```
 adb shell settings put global vr_setupwizard_completed 1
 ```
 
-Pour revenir en arrière :
-
-```
-adb shell settings put global vr_setupwizard_completed 0
-```
+Le service remet cette valeur à 0 si un paquet Oculus manque (voir étape 1).
 
 ### Utilisation
 
-Lancer MoonlightGVR (ou le lanceur OpenGVR) **avant** de glisser le téléphone dans le casque, et ne pas toucher
-le pavé du casque pendant l'insertion.
-
-Pour retrouver les jeux Gear VR/Oculus d'origine : désactiver le « Mirroring mode ».
+Lancer OpenGVR **avant** de glisser le téléphone dans le casque, et ne pas toucher le pavé du casque pendant
+l'insertion.
 
 ### Bon à savoir
 
 - **Charge** : si un chargeur est branché sur le casque, le service Samsung **coupe la charge de la batterie
   pendant que le casque est porté** (capteur de présence) et la rétablit quand on le retire. C'est une
   protection contre la surchauffe : le chargeur limite seulement la décharge pendant l'utilisation.
-- Ne **pas** déclarer MoonlightGVR comme « application VR » Samsung (méta-données
-  `com.samsung.android.vr.application.mode` / `com.samsung.android.vr.activity`) : le framework Samsung
-  (`GearVrManagerService`) refuse alors de lancer l'écran tant que l'assistant Gear VR n'est pas terminé.
-- Le téléphone passe en mode d'affichage VR (basse persistance) dans le casque, ce qui est souhaitable.
-  Les captures d'écran adb ne fonctionnent pas dans ce mode (image blanche).
-- Si le service a été désactivé avec `pm disable-user`, le réactiver : `adb shell pm enable com.samsung.android.hmt.vrsvc`.
+- L'application Gear 360 (« Voir dans Gear VR ») fonctionne sans compte Meta : elle lance la galerie VR
+  Samsung (`com.samsung.android.app.vr.gallery2`), une application VR déclarée, par le même mécanisme.
+- Les captures d'écran adb ne fonctionnent pas quand le téléphone est en mode d'affichage VR (image blanche).
 
 ## Mise en route
 
