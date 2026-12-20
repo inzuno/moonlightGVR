@@ -1,2 +1,4 @@
 include ':app'
+// Bibliothèque VR commune, fournie par le dépôt OpenGVR (sous-module git « opengvr »)
 include ':gvrcore'
+project(':gvrcore').projectDir = new File(rootDir, 'opengvr/gvrcore')

@@ -4,8 +4,8 @@ Fork de [Moonlight Android](https://github.com/moonlight-stream/moonlight-androi
 **Samsung Gear VR** sans le logiciel Oculus/Meta (abandonné) : le stream de votre PC s'affiche sur un
 **écran de cinéma virtuel en 3D**, avec suivi de la tête, et la **manette Gear VR** sert de souris.
 
-MoonlightGVR fait partie du projet **OpenGVR**, un lanceur VR libre pour Gear VR (à venir), qui pourra lancer
-MoonlightGVR depuis le casque.
+MoonlightGVR fait partie du projet **[OpenGVR](https://github.com/inzuno/OpenGVR)**, un lanceur VR libre pour
+Gear VR qui affiche les jeux de vos PC et lance le stream directement depuis le casque.
 
 Testé sur Galaxy S9 (SM-G960F, Android 10). Devrait fonctionner sur tous les téléphones compatibles Gear VR
 (S6 à S10, Note 5 à Note 10), sans root.
@@ -45,53 +45,64 @@ Testé sur Galaxy S9 (SM-G960F, Android 10). Devrait fonctionner sur tous les t�
 
 Une manette de jeu Bluetooth classique fonctionne comme dans Moonlight.
 
-## Désactiver le service Samsung Gear VR (obligatoire)
+## Préparer le téléphone (obligatoire)
 
-Quand le téléphone est branché dans le casque, le service système Samsung
-`com.samsung.android.hmt.vrsvc` prend la main : il affiche son propre environnement, lance l'assistant
-d'installation Oculus (qui ne fonctionne plus) et **chasse toute application qui n'est pas une application
-Oculus**. Il faut donc le désactiver pour utiliser MoonlightGVR dans le casque.
+Quand le téléphone est branché dans le casque, le service système Samsung `com.samsung.android.hmt.vrsvc`
+prend la main : il affiche son environnement VR, réclame l'assistant d'installation Oculus (qui ne fonctionne
+plus) et lance l'interface Oculus. Il ne faut **pas** le désactiver (Samsung le réactive tout seul au
+branchement du casque) : on lui demande plutôt de ne rien faire, en deux réglages, **sans root** et
+**réversibles**.
 
-C'est **sans root** et **réversible**, depuis un ordinateur avec [adb](https://developer.android.com/tools/releases/platform-tools)
-(débogage USB activé sur le téléphone : Paramètres > À propos du téléphone > Informations sur le logiciel,
-toucher 7 fois « Numéro de version », puis Options de développement > Débogage USB).
+### 1. Activer le « Mirroring mode » de Gear VR Service
 
-Désactiver le service :
+Hors du casque, sur le téléphone :
+
+1. Paramètres > Applications > **Gear VR Service** > Stockage > **Gérer le stockage** ;
+2. si la rubrique « Options de développement » n'apparaît pas, toucher 6 fois **VR Service Version** ;
+3. activer **Mirroring mode** (« Mirroring phone screen when GearVR is docked »).
+
+Le service n'ouvre alors plus son accueil VR : l'écran du téléphone (donc MoonlightGVR ou OpenGVR) reste
+affiché tel quel dans le casque.
+
+### 2. Marquer l'assistant d'installation Oculus comme terminé
+
+Sans cela, le service affiche à chaque branchement un message demandant de retirer le téléphone pour finir
+l'installation. Depuis un ordinateur avec [adb](https://developer.android.com/tools/releases/platform-tools)
+(débogage USB activé : Paramètres > À propos du téléphone > Informations sur le logiciel, toucher 7 fois
+« Numéro de version », puis Options de développement > Débogage USB) :
 
 ```
-adb shell pm disable-user --user 0 com.samsung.android.hmt.vrsvc
+adb shell settings put global vr_setupwizard_completed 1
 ```
 
-Le réactiver (pour retrouver les applications Oculus / Gear VR d'origine) :
+Pour revenir en arrière :
 
 ```
-adb shell pm enable com.samsung.android.hmt.vrsvc
+adb shell settings put global vr_setupwizard_completed 0
 ```
 
-Vérifier son état (il apparaît dans la liste s'il est désactivé) :
+### Utilisation
 
-```
-adb shell pm list packages -d
-```
+Lancer MoonlightGVR (ou le lanceur OpenGVR) **avant** de glisser le téléphone dans le casque, et ne pas toucher
+le pavé du casque pendant l'insertion.
 
-Conséquences tant qu'il est désactivé :
+Pour retrouver les jeux Gear VR/Oculus d'origine : désactiver le « Mirroring mode ».
 
-- les jeux et applications Gear VR/Oculus ne se lancent plus (ils dépendent de ce service) ;
-- brancher le casque ne déclenche plus rien : lancez MoonlightGVR vous-même avant de glisser le téléphone dans le casque ;
-- la boucle de mise à jour quotidienne de l'assistant Oculus disparaît aussi (NetGuard devient inutile).
+### Bon à savoir
 
-Remarques techniques :
-
-- Il ne faut **pas** déclarer MoonlightGVR comme « application VR » Samsung (méta-données
+- **Charge** : si un chargeur est branché sur le casque, le service Samsung **coupe la charge de la batterie
+  pendant que le casque est porté** (capteur de présence) et la rétablit quand on le retire. C'est une
+  protection contre la surchauffe : le chargeur limite seulement la décharge pendant l'utilisation.
+- Ne **pas** déclarer MoonlightGVR comme « application VR » Samsung (méta-données
   `com.samsung.android.vr.application.mode` / `com.samsung.android.vr.activity`) : le framework Samsung
-  (`GearVrManagerService`) refuse alors de lancer l'écran tant que l'assistant Gear VR n'est pas terminé
-  (« GearVR not ready: not allowed to start VR Activity »).
-- Le téléphone reste en mode d'affichage VR (basse persistance) quand il est dans le casque, ce qui est
-  souhaitable. Les captures d'écran adb ne fonctionnent pas dans ce mode (image blanche).
+  (`GearVrManagerService`) refuse alors de lancer l'écran tant que l'assistant Gear VR n'est pas terminé.
+- Le téléphone passe en mode d'affichage VR (basse persistance) dans le casque, ce qui est souhaitable.
+  Les captures d'écran adb ne fonctionnent pas dans ce mode (image blanche).
+- Si le service a été désactivé avec `pm disable-user`, le réactiver : `adb shell pm enable com.samsung.android.hmt.vrsvc`.
 
 ## Mise en route
 
-1. Désactiver le service Samsung (voir ci-dessus).
+1. Préparer le téléphone (voir ci-dessus).
 2. Installer l'APK (identifiant `org.opengvr.moonlight`, il cohabite avec le Moonlight officiel).
 3. Appairer la manette Gear VR dans Réglages > Bluetooth (maintenir Home jusqu'au clignotement), ou laisser
    l'appli la trouver toute seule.
@@ -103,7 +114,7 @@ Remarques techniques :
 
 ## Organisation du code
 
-- `gvrcore/` : bibliothèque VR réutilisable, partagée avec le lanceur OpenGVR (rendu stéréo et distorsion,
+- `opengvr/gvrcore/` (sous-module git [OpenGVR](https://github.com/inzuno/OpenGVR)) : bibliothèque VR réutilisable, partagée avec le lanceur OpenGVR (rendu stéréo et distorsion,
   suivi de la tête, pilote de la manette, pavé du casque, écran de cinéma virtuel, écrans de diagnostic et
   de réglage).
 - `app/src/main/java/com/limelight/vr/GameVr.java` : intégration dans Moonlight (surface vidéo, souris, touches).
@@ -114,6 +125,8 @@ Remarques techniques :
 JDK 17+ (avec javac), SDK Android (plateforme 37) et NDK 30 :
 
 ```
+git clone --recurse-submodules https://github.com/inzuno/moonlightGVR.git
+cd moonlightGVR
 ./gradlew assembleNonRootDebug
 ```
 

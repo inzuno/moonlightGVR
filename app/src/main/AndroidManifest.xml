@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Accès du lanceur OpenGVR à la bibliothèque de jeux (même clé de signature requise) -->
+    <permission
+        android:name="org.opengvr.permission.LIBRARY"
+        android:protectionLevel="signature" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -56,6 +61,12 @@
         android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/AppTheme">
+
+        <provider
+            android:name=".vr.LibraryProvider"
+            android:authorities="library.${applicationId}"
+            android:readPermission="org.opengvr.permission.LIBRARY"
+            android:exported="true" />
 
         <provider
             android:name=".PosterContentProvider"
