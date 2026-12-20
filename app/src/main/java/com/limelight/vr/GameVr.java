@@ -108,6 +108,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         settings = VrSettings.load(activity);
         org.opengvr.core.VrPermissions.check(activity);
         controller = new GearVrController(activity);
+        controller.setYawDrift(settings.controllerDrift);
         controller.setListener(this);
         scene = new CinemaScene(settings, controller, this);
         scene.setVideoSize(streamWidth, streamHeight);
@@ -223,6 +224,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     @Override
     public void onSettingsChanged(VrSettings s) {
         s.save(activity);
+        controller.setYawDrift(s.controllerDrift);
         scene.setSettings(s);
         layoutPanels();
     }
