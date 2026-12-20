@@ -329,6 +329,11 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         return headsetPad.onMotionEvent(event);
     }
 
+    /** Message affiché dans la scène VR (connexion, erreurs...). */
+    public void showMessage(String title, String text, long durationMs) {
+        scene.showOverlay(org.opengvr.core.OverlayText.render(title, text), durationMs);
+    }
+
     public void recenter() {
         vrView.getTracker().recenter();
         controller.recenter();

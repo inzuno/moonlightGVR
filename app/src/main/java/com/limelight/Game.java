@@ -219,6 +219,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         setContentView(R.layout.activity_game);
 
         // Start the spinner
+        if (!com.limelight.vr.GameVr.isEnabled(this))
         spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
                 getResources().getString(R.string.conn_establishing_msg), true);
 
@@ -1138,6 +1139,20 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         pendingVrHolder = null;
         surfaceCreated(holder);
         surfaceChanged(holder, android.graphics.PixelFormat.RGBA_8888, width, height);
+    }
+
+    /**
+     * Message d'erreur de fin de stream : boîte de dialogue normale, ou panneau dans la
+     * scène VR (puis fermeture au bout de 8 s) en mode Gear VR.
+     */
+    private void showStreamDialog(String title, String message) {
+        if (gameVr != null) {
+            gameVr.showMessage(title, message, 8000);
+            new Handler().postDelayed(this::finish, 8000);
+        }
+        else {
+            Dialog.displayDialog(Game.this, title, message, true);
+        }
     }
 
     @Override
@@ -2324,6 +2339,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 if (spinner != null) {
                     spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
                 }
+                if (gameVr != null) {
+                    gameVr.showMessage(getResources().getString(R.string.conn_establishing_title),
+                            getResources().getString(R.string.conn_starting) + " " + stage, 15000);
+                }
             }
         });
     }
@@ -2392,7 +2411,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                         dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked);
                     }
 
-                    Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
+                    showStreamDialog(getResources().getString(R.string.conn_error_title), dialogText);
                 }
             }
         });
@@ -2470,8 +2489,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                                     MoonBridge.stringifyPortFlags(portFlags, "\n");
                         }
 
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
-                                message, true);
+                        showStreamDialog(getResources().getString(R.string.conn_terminated_title), message);
                     }
                     else {
                         finish();
@@ -2525,6 +2543,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 connecting = false;
                 if (gameVr != null) {
                     gameVr.setStreaming(true);
+                    gameVr.showMessage(getResources().getString(R.string.app_label), "Connecté", 2500);
                 }
 
                 // The activity state could have changed before our runnable was scheduled

@@ -278,7 +278,11 @@ public class StreamSettings extends Activity {
             PreferenceScreen screen = getPreferenceScreen();
 
             // Écrans de test du mode Gear VR
-            findPreference("gvr_test").setIntent(new android.content.Intent(getActivity(), org.opengvr.core.VrTestActivity.class));
+            // Si le lanceur OpenGVR est installé, c'est sa mire qui fait référence pour l'optique
+            String gvrMaster = org.opengvr.core.VrSettings.masterPackage(getActivity());
+            findPreference("gvr_test").setIntent(gvrMaster != null
+                    ? new android.content.Intent().setClassName(gvrMaster, "org.opengvr.core.VrTestActivity")
+                    : new android.content.Intent(getActivity(), org.opengvr.core.VrTestActivity.class));
             findPreference("gvr_diag").setIntent(new android.content.Intent(getActivity(), org.opengvr.core.DiagnosticActivity.class));
 
             // hide on-screen controls category on non touch screen devices
