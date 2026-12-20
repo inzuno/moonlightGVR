@@ -1262,7 +1262,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
-        if (grab && !isFinishing() && !isDestroyed()) {
+        if (grab && !isFinishing() && !isDestroyed() && gameVr == null) {
+            // En mode VR, pas de capture de la souris : la souris du PC suit le pointeur VR,
+            // et la capture détournerait le pavé du casque (vu comme une souris par Android).
             inputCaptureProvider.enableCapture();
 
             // Enabling capture may hide the cursor again, so

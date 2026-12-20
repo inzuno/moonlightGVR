@@ -382,8 +382,13 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
                 break;
             case GearVrController.BTN_BACK:
                 if (!longPress) {
-                    key((short) 0x1B, true); // VK_ESCAPE
-                    key((short) 0x1B, false);
+                    if (keyboard.isVisible() || settingsPanel.isVisible()) {
+                        keyboard.setVisible(false);   // Retour ferme d'abord le panneau ouvert
+                        settingsPanel.setVisible(false);
+                    } else {
+                        key((short) 0x1B, true); // VK_ESCAPE
+                        key((short) 0x1B, false);
+                    }
                 }
                 break;
             case GearVrController.BTN_HOME:
@@ -459,7 +464,11 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
      * la souris du PC. @return vrai si consommé
      */
     public boolean handleMotionEvent(android.view.MotionEvent event) {
-        return headsetPad.onMotionEvent(event);
+        boolean used = headsetPad.onMotionEvent(event);
+        if (used && event.getActionMasked() != android.view.MotionEvent.ACTION_MOVE) {
+            LimeLog.info("Gear VR : pavé du casque " + android.view.MotionEvent.actionToString(event.getAction()));
+        }
+        return used;
     }
 
     /** Message affiché dans la scène VR (connexion, erreurs...). */
@@ -502,8 +511,13 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         switch (code) {
             case KeyEvent.KEYCODE_BACK:
                 if (!down) {
+                    LimeLog.info("Gear VR : Retour (casque=" + headset + ")");
                     if (event.isLongPress() || (event.getEventTime() - event.getDownTime()) > 700) {
                         host.onVrExitRequested();
+                    } else if (keyboard.isVisible() || settingsPanel.isVisible()) {
+                        // Retour ferme d'abord le panneau ouvert
+                        keyboard.setVisible(false);
+                        settingsPanel.setVisible(false);
                     } else {
                         key((short) 0x1B, true);
                         key((short) 0x1B, false);
