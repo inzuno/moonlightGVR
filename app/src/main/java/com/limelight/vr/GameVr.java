@@ -71,6 +71,21 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
                 public void onHeadsetLongTouch() {
                     ui.post(GameVr.this::recenter);
                 }
+
+                @Override
+                public void onHeadsetScroll(float dx, float dy) {
+                    // Glisser haut/bas sur le pavé du casque : molette (sens naturel)
+                    NvConnection c = conn;
+                    if (c == null || !streaming) {
+                        return;
+                    }
+                    headsetScroll += -dy * 6 * 120;
+                    int s = (int) headsetScroll;
+                    if (Math.abs(s) >= 30) {
+                        headsetScroll -= s;
+                        c.sendMouseHighResScroll((short) s);
+                    }
+                }
             });
     private final AudioManager audio;
     private final VrSurfaceHolder holder = new VrSurfaceHolder();
@@ -80,6 +95,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     private final org.opengvr.core.ui.VrKeyboard keyboard = new org.opengvr.core.ui.VrKeyboard(this);
     private org.opengvr.core.ui.SettingsPanel settingsPanel;
     private volatile boolean triggerOnPanel, padOnPanel;
+    private float headsetScroll;
 
     private volatile NvConnection conn;
     private volatile boolean streaming;
@@ -266,8 +282,10 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         pointerU = u;
         pointerV = v;
         NvConnection c = conn;
-        if (c == null || !streaming || !onScreen || !controller.getState().connected
-                || !VrSettings.CTRL_MODE_POINTER.equals(settings.controllerMode)) {
+        // Avec la manette : pointeur laser (mode pointeur). Sans manette : le curseur suit le regard.
+        boolean controllerOn = controller.getState().connected;
+        if (c == null || !streaming || !onScreen
+                || (controllerOn && !VrSettings.CTRL_MODE_POINTER.equals(settings.controllerMode))) {
             return;
         }
         int x = Math.round(u * streamWidth), y = Math.round(v * streamHeight);
@@ -505,6 +523,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
                 return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case KeyEvent.KEYCODE_FORWARD:   // bouton Home du casque
                 if (down) {
                     recenter();
                 }

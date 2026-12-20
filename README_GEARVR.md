@@ -17,9 +17,8 @@ Testé sur Galaxy S9 (SM-G960F, Android 10). Devrait fonctionner sur tous les t�
 - **Suivi de la tête** : capteurs du téléphone (vecteur de rotation + gyroscope, avec prédiction).
 - **Manette Gear VR** : pilote Bluetooth LE indépendant (protocole repris de Gear VR Service), aucun logiciel
   Samsung/Oculus nécessaire. Gâchette, Home, Retour, volume, clic et position du pavé, capteurs de mouvement.
-- **Pavé latéral du casque** : sans le service Samsung, Android ne le voit que comme une souris très simplifiée
-  (doigt posé / doigt levé / tape, sans position). MoonlightGVR s'en sert pour la **tape** (clic) et
-  l'**appui long** (recentrer). Les glissements ne sont pas disponibles : utilisez la manette.
+- **Pavé et boutons du casque** : utilisables sans manette (tape, glissements, Retour, Home), grâce au mode VR
+  Android (voir « Préparer le téléphone », étape 3).
 
 ## Commandes
 
@@ -36,12 +35,18 @@ Testé sur Galaxy S9 (SM-G960F, Android 10). Devrait fonctionner sur tous les t�
 | Home | recentrer la vue et la manette |
 | Volume +/− | volume du téléphone |
 
-### Pavé du casque
+### Casque (sans manette)
+
+Sans manette, le curseur du PC **suit le regard**.
 
 | Commande | Action |
 |---|---|
-| Tape | clic gauche à l'endroit visé (manette, ou centre du regard sans manette) |
-| Appui long (1 s) | recentrer la vue |
+| Tape sur le pavé | clic gauche à l'endroit visé (ou bouton de la barre / touche du clavier visé) |
+| Glisser haut / bas | molette |
+| Appui long sur le pavé (1 s) | recentrer la vue |
+| Bouton Retour | Échap ; appui long : quitter le stream |
+| Bouton Home | recentrer la vue |
+| Volume | volume du téléphone |
 
 Une manette de jeu Bluetooth classique fonctionne comme dans Moonlight.
 
@@ -84,7 +89,20 @@ Le mode développeur peut aussi s'activer par adb :
 adb shell settings put global vrmode_developer_mode 1
 ```
 
-### 3. (Si besoin) Marquer l'assistant d'installation comme terminé
+### 3. Autoriser le « service d'aide pour la réalité virtuelle »
+
+Sans lui, l'écran virtuel Samsung garde le focus et reçoit le pavé et les boutons du casque à la place de
+nos applications. Paramètres > Applications > (menu) Accès spécial > **Services d'aide pour la réalité
+virtuelle** > activer **OpenGVR** et **MoonlightGVR** ; ou par adb :
+
+```
+adb shell settings put secure enabled_vr_listeners "org.opengvr.launcher/org.opengvr.core.VrListener:org.opengvr.moonlight/org.opengvr.core.VrListener"
+```
+
+(ajouter `.debug` aux noms de paquets pour les versions de test.) Nos applications activent alors le mode
+VR standard d'Android, et le service Samsung coupe son écran virtuel.
+
+### 4. (Si besoin) Marquer l'assistant d'installation comme terminé
 
 ```
 adb shell settings put global vr_setupwizard_completed 1
@@ -94,8 +112,7 @@ Le service remet cette valeur à 0 si un paquet Oculus manque (voir étape 1).
 
 ### Utilisation
 
-Lancer OpenGVR **avant** de glisser le téléphone dans le casque, et ne pas toucher le pavé du casque pendant
-l'insertion.
+Ouvrir OpenGVR, **mettre le casque**, puis choisir les tuiles dans le casque (jeux PC, vidéos, Mode test…).
 
 ### Bon à savoir
 
