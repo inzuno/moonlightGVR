@@ -128,6 +128,8 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         controller.setListener(this);
         scene = new CinemaScene(settings, controller, this);
         scene.setVideoSize(streamWidth, streamHeight);
+        // Fond « réalité augmentée » possible (caméra arrière)
+        scene.setPassthrough(new org.opengvr.core.PassthroughLayer(activity));
         vrView = new VrView(activity, scene, settings);
 
         settingsPanel = new org.opengvr.core.ui.SettingsPanel(settings, this);
@@ -187,9 +189,9 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     /** Place la barre juste sous l'écran, le clavier et les réglages devant l'utilisateur. */
     private void layoutPanels() {
         float h = scene.screenHeight();
-        toolbar.setPlacement(0.7f, settings.screenDistance - 0.02f, -h / 2 - 0.15f);
+        toolbar.setPlacement(1.0f, settings.screenDistance - 0.02f, -h / 2 - 0.15f);
         keyboard.setPlacement(1.6f, 1.5f, -0.6f);
-        settingsPanel.setPlacement(1.2f, 1.45f, -0.15f);
+        settingsPanel.setPlacement(1.1f, 1.45f, -0.1f);
     }
 
     /** Gâchette, clic du pavé ou tape sur le casque quand le pointeur vise un panneau. */
@@ -209,6 +211,8 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
             } else if (b == org.opengvr.core.ui.ToolbarPanel.ID_SETTINGS) {
                 settingsPanel.setVisible(!settingsPanel.isVisible());
                 keyboard.setVisible(false);
+            } else if (b == org.opengvr.core.ui.ToolbarPanel.ID_QUIT) {
+                ui.post(host::onVrExitRequested);
             }
         } else if (p == keyboard) {
             keyboard.press(b);

@@ -1156,6 +1156,16 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        // En mode VR, les tapes du pavé du casque arrivent comme des « touchers » :
+        // elles servent aux boutons de la scène et ne doivent pas partir au PC.
+        if (gameVr != null && gameVr.handleMotionEvent(ev)) {
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     public void onVrExitRequested() {
         finish();
     }
