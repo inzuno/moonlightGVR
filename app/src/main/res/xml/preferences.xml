@@ -4,14 +4,8 @@
 
     <PreferenceCategory android:title="Casque Gear VR"
         android:key="category_gearvr">
-        <CheckBoxPreference
-            android:key="gvr_enabled"
-            android:title="Mode Gear VR"
-            android:summary="Affiche le stream sur un écran de cinéma virtuel en 3D, à utiliser dans le casque"
-            android:defaultValue="false" />
         <ListPreference
             android:key="gvr_ctrl_mode"
-            android:dependency="gvr_enabled"
             android:title="Manette Gear VR"
             android:entries="@array/gvr_ctrl_mode_names"
             android:entryValues="@array/gvr_ctrl_mode_values"
@@ -19,17 +13,14 @@
             android:summary="%s" />
         <CheckBoxPreference
             android:key="gvr_curved"
-            android:dependency="gvr_enabled"
             android:title="Écran incurvé"
             android:defaultValue="false" />
         <CheckBoxPreference
             android:key="gvr_ctrl_left_hand"
-            android:dependency="gvr_enabled"
             android:title="Manette dans la main gauche"
             android:defaultValue="false" />
         <CheckBoxPreference
             android:key="gvr_reverse_landscape"
-            android:dependency="gvr_enabled"
             android:title="Image à l'envers"
             android:summary="À cocher si l'image est retournée dans le casque"
             android:defaultValue="false" />

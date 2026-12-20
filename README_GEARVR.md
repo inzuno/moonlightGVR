@@ -74,7 +74,7 @@ Hors du casque, sur le téléphone :
 
 Avec le mode développeur, quand une **application VR** est au premier plan au moment du branchement, le
 service ne lance pas l'accueil Oculus (« developerMode=true && vrActivity=true : ignore launch default
-launcher »). OpenGVR est déclaré comme application VR Samsung (`com.samsung.android.vr.application.mode =
+launcher »). OpenGVR et MoonlightGVR sont déclarés comme applications VR Samsung (`com.samsung.android.vr.application.mode =
 vr_only`) : lancé hors du casque, Samsung affiche « Insérez votre appareil dans le Gear VR », puis OpenGVR
 démarre dans le casque.
 
@@ -112,7 +112,8 @@ l'insertion.
 2. Installer l'APK (identifiant `org.opengvr.moonlight`, il cohabite avec le Moonlight officiel).
 3. Appairer la manette Gear VR dans Réglages > Bluetooth (maintenir Home jusqu'au clignotement), ou laisser
    l'appli la trouver toute seule.
-4. Dans MoonlightGVR : Paramètres > **Casque Gear VR** > cocher **Mode Gear VR**.
+4. MoonlightGVR est **toujours en mode Gear VR** (application distincte du Moonlight officiel, déclarée
+   « application VR » auprès de Samsung) : il n'y a rien à activer.
 5. *Réglage optique dans le casque* : une mire permet d'ajuster la distorsion, l'écart des lentilles et l'écran
    virtuel avec la manette (glisser ←/→ pour choisir, ↑/↓ pour modifier, Home pour recentrer).
 6. *Diagnostic* : affiche l'état de la manette et les événements des boutons du casque.

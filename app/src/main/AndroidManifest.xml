@@ -61,6 +61,11 @@
         android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/AppTheme">
+        <!-- Gear VR : MoonlightGVR est toujours une application VR pour le service Samsung
+             (affichage direct dans le casque, sans l'écran virtuel Samsung). Avec le mode
+             développeur Gear VR, elle s'ouvre aussi hors du casque (appairage, réglages). -->
+        <meta-data android:name="com.samsung.android.vr.application.mode" android:value="vr_only" />
+
 
         <provider
             android:name=".vr.LibraryProvider"

@@ -84,8 +84,9 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
     private float scrollAccum, hScrollAccum;
     private float trackX, trackY;
 
+    /** MoonlightGVR : le stream est toujours affiché en VR (application distincte de Moonlight). */
     public static boolean isEnabled(Context context) {
-        return VrSettings.isEnabled(context);
+        return true;
     }
 
     public GameVr(Activity activity, Host host, View streamView, int streamWidth, int streamHeight) {
