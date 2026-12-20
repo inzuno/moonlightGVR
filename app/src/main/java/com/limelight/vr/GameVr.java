@@ -133,6 +133,7 @@ public class GameVr implements CinemaScene.Callbacks, GearVrController.Listener,
         vrView = new VrView(activity, scene, settings);
 
         settingsPanel = new org.opengvr.core.ui.SettingsPanel(settings, this);
+        settingsPanel.setLenses(org.opengvr.core.CameraLenses.available(activity));
         keyboard.setVisible(false);
         settingsPanel.setVisible(false);
         scene.addPanel(toolbar);
