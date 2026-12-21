@@ -110,6 +110,14 @@ adb shell settings put global vr_setupwizard_completed 1
 
 Le service remet cette valeur à 0 si un paquet Oculus manque (voir étape 1).
 
+Au redémarrage du téléphone, l'assistant « Gear VR SetupWizard » peut aussi la remettre à 2 et
+afficher « Mise à jour du logiciel » (il cherche des mises à jour Oculus qui n'existent plus).
+Ne pas appuyer sur « Démarrer » : remettre la valeur à 1 et désactiver cet assistant :
+
+```
+adb shell pm disable-user --user 0 com.samsung.android.app.vrsetupwizard
+```
+
 ### Utilisation
 
 Ouvrir OpenGVR, **mettre le casque**, puis choisir les tuiles dans le casque (jeux PC, vidéos, Mode test…).
