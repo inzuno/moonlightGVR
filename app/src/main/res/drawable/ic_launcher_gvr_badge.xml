@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Badge OpenGVR (petit casque VR) en bas à droite de la zone visible de l'icône adaptative -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1B2236" android:strokeColor="#5BB8FF" android:strokeWidth="2"
+        android:pathData="M74,61a13,13 0,1 0,0.01 0z" />
+    <group android:translateX="59.7" android:translateY="59.8" android:scaleX="0.26" android:scaleY="0.26">
+        <path android:fillColor="#5BB8FF"
+            android:pathData="M22,38h64a8,8 0,0 1,8 8v18a8,8 0,0 1,-8 8h-18l-8,-10h-12l-8,10h-18a8,8 0,0 1,-8 -8v-18a8,8 0,0 1,8 -8z" />
+        <path android:fillColor="#1B2236" android:pathData="M30,48h14v12h-14zM64,48h14v12h-14z" />
+    </group>
+</vector>
