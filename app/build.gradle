@@ -104,8 +104,9 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "12.2"
-        versionCode = 315
+        // Version de MoonlightGVR (x.y.z, z à chaque petite itération) ; base : Moonlight 12.2 (code 315)
+        versionName "0.4.2"
+        versionCode = 316
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
