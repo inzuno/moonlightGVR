@@ -191,6 +191,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.limelight.nvstream.http.NvHTTP.setVerbose(org.opengvr.core.DebugMode.on(this));
 
         UiHelper.setLocale(this);
 

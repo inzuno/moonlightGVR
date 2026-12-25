@@ -74,7 +74,12 @@ public class NvHTTP {
     public static final int READ_TIMEOUT = 7000;
 
     // Print URL and content to logcat on debug builds
-    private static boolean verbose = BuildConfig.DEBUG;
+    /** Échanges avec le PC détaillés dans le journal : suit le mode debug d'OpenGVR (voir setVerbose). */
+    private static volatile boolean verbose = BuildConfig.DEBUG;
+
+    public static void setVerbose(boolean on) {
+        verbose = on;
+    }
 
     private HttpUrl baseUrlHttp;
 

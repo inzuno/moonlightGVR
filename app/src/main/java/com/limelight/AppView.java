@@ -282,6 +282,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.limelight.nvstream.http.NvHTTP.setVerbose(org.opengvr.core.DebugMode.on(this));
 
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
